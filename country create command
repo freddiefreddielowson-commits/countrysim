@@ -1,0 +1,39 @@
+package com.example.countrysim.commands;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.Commands;
+import net.minecraft.util.text.StringTextComponent;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class CreateCountryCommand {
+    private static final Set<String> countries = new HashSet<>();
+
+    public static void register(CommandDispatcher<CommandSource> dispatcher) {
+        dispatcher.register(
+            Commands.literal("createcountry")
+                .then(Commands.argument("countryName", StringArgumentType.word())
+                    .executes(context -> {
+                        String countryName = StringArgumentType.getString(context, "countryName");
+                        CommandSource source = context.getSource();
+
+                        if (countries.contains(countryName.toLowerCase())) {
+                            source.sendFailure(new StringTextComponent("That country already exists!"));
+                            return 0;
+                        }
+
+                        countries.add(countryName.toLowerCase());
+                        source.sendSuccess(new StringTextComponent("Country '" + countryName + "' created!"), false);
+                        return 1;
+                    })
+                )
+        );
+    }
+
+    public static boolean countryExists(String name) {
+        return countries.contains(name.toLowerCase());
+    }
+}
